@@ -1,39 +1,47 @@
-import { fastifyPlugin } from 'fastify-plugin'
-import type { BaseLogger } from 'pino'
-import { Ydb, YdbType } from 'ydb-orm'
+import type { FastifyPluginAsync } from 'fastify'
+import fastifyPlugin from 'fastify-plugin'
+import { Ydb, type YdbOptionType, type YdbType } from 'ydb-orm'
 
-import type { YdbFastifyOptionsType } from './type'
+import type { YdbFastifyOptionsType } from './type.js'
 
 declare module 'fastify' {
   interface FastifyInstance {
-    logger?: BaseLogger
-    db?: YdbType
+    db: YdbType
   }
 }
 
-// eslint-disable-next-line import/first, import/order
-import type { FastifyInstance } from 'fastify'
-
-export const YdbFastify = fastifyPlugin(async (fastify: FastifyInstance, {
-  endpoint, database, token, meta, model = [], timeout, sync,
-}: YdbFastifyOptionsType): Promise<void> => {
-  const db = Ydb.init(endpoint, database, {
-    token, logger: fastify.logger, timeout, meta,
+const plugin: FastifyPluginAsync<YdbFastifyOptionsType> = async (
+  fastify,
+  pluginOptions,
+) => {
+  const { sync = false, ...options } = pluginOptions
+  const db = Ydb.init({
+    ...options,
+    // fastify intentionally hides pino internals from logger type
+    // ydb-orm only consumes the shared logging methods
+    logger: fastify.log as unknown as YdbOptionType['logger'],
   })
 
-  // load model
-  model.forEach((m) => db.load(m))
+  try {
+    await db.wait(options.timeout)
 
-  await db.connect()
-
-  if (sync === true) {
-    await db.sync()
+    if (sync) {
+      await db.sync()
+    }
+  } catch (error) {
+    await db.close()
+    throw error
   }
 
-  fastify.addHook('onClose', async (instance, done) => {
-    if (instance.db) await instance.db.close()
-    done()
+  fastify.addHook('onClose', async (instance) => {
+    if (instance.db) {
+      await instance.db.close()
+    }
   })
-
   fastify.decorate('db', db)
+}
+
+export const YdbFastify = fastifyPlugin(plugin, {
+  fastify: '5.x',
+  name: 'fastify-ydb-orm',
 })

@@ -10,5 +10,7 @@ node_modules
 .DS_Store
 
 dist
+.test-dist
+coverage
 
 .env
