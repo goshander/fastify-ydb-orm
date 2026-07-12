@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "declarationMap": false,
+    "outDir": ".test-dist",
+    "sourceMap": true
+  },
+  "include": ["index.ts", "lib/**/*.ts", "test/**/*.ts"]
+}

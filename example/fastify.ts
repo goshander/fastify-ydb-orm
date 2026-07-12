@@ -1,19 +1,18 @@
-import fastify from 'fastify'
-import { YdbFastify } from 'fastify-ydb-orm'
+import Fastify from 'fastify'
 
-const app = fastify()
-// load db model
-const User = require('./model')
+import { YdbFastify } from '../index.js'
+import { User } from './model.js'
 
-app.register(YdbFastify, {
-  endpoint: process.env.YDB_ENDPOINT || '',
-  database: process.env.YDB_DATABASE || '',
+const app = Fastify({ logger: true })
+
+await app.register(YdbFastify, {
+  connectionString: process.env.YDB_CONNECTION_STRING,
   meta: process.env.NODE_ENV === 'production',
-  model: [
-    User,
-  ],
+  models: { User },
   timeout: 4000,
+  sync: process.env.YDB_SYNC === 'true',
 })
 
-// eslint-disable-next-line semi-style, no-return-await
-;(async () => app.listen())()
+app.get('/users', async () => User.findAll())
+
+await app.listen({ host: '0.0.0.0', port: 3000 })

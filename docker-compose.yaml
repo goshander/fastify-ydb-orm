@@ -1,0 +1,54 @@
+services:
+  test:
+    command: npm test
+    build:
+      context: ./
+      dockerfile: ./docker/test.dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: 'no'
+    image: fastify-ydb-orm:test
+    environment:
+      - NODE_ENV=test
+      - YDB_ENDPOINT=grpc://database:2136
+      - YDB_DATABASE=/local
+      - YDB_TEST_TIMEOUT=60000
+    networks:
+      - local
+
+  test-smoke:
+    command: npm run test:smoke
+    build:
+      context: ./
+      dockerfile: ./docker/test.dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: 'no'
+    image: fastify-ydb-orm:test-smoke
+    environment:
+      - NODE_ENV=test
+      - YDB_ENDPOINT=grpc://database:2136
+      - YDB_DATABASE=/local
+      - YDB_TEST_TIMEOUT=60000
+    networks:
+      - local
+
+  database:
+    image: ydbplatform/local-ydb:26.2.1
+    platform: linux/amd64
+    hostname: ${YDB_HOSTNAME:-database}
+    environment:
+      - YDB_USE_IN_MEMORY_PDISKS=true
+      - YDB_DEFAULT_LOG_LEVEL=WARN
+      - GRPC_TLS_PORT=2135
+      - GRPC_PORT=2136
+      - MON_PORT=8765
+    restart: 'no'
+    networks:
+      - local
+
+networks:
+  local:
+    driver: bridge

@@ -1,11 +1,7 @@
-import type { YdbModelConstructorType } from 'ydb-orm'
+import type { YdbModelsObjectType, YdbOptionType } from 'ydb-orm'
 
-export type YdbFastifyOptionsType = {
-  endpoint: string
-  database: string
-  token?: string
-  meta?: boolean
-  model?: Array<YdbModelConstructorType>
-  timeout?: number
+export type YdbFastifyOptionsType<
+  TModels extends YdbModelsObjectType = YdbModelsObjectType,
+> = Omit<YdbOptionType<TModels>, 'logger'> & {
   sync?: boolean
 }

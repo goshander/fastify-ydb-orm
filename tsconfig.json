@@ -1,22 +1,21 @@
 {
   "compilerOptions": {
-    "lib": [
-      "es2017"
-    ],
-    "target": "es2017",
-    "moduleResolution": "node",
-    "module": "node16",
-    "allowJs": true,
+    "lib": ["es2022"],
+    "types": ["node"],
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "outDir": "dist",
+    "rootDir": ".",
     "alwaysStrict": true,
-    "checkJs": true,
     "declaration": true,
-    "downlevelIteration": true,
+    "declarationMap": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "importHelpers": true,
     "isolatedModules": true,
-    "noEmit": true,
     "noImplicitAny": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
     "noImplicitThis": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -24,17 +23,7 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
-    "strictBindCallApply": true,
-    "strictFunctionTypes": true,
-    "strictNullChecks": true,
-    "strictPropertyInitialization": true
+    "verbatimModuleSyntax": true
   },
-  "include": [
-    ".eslintrc.js",
-    "index.ts",
-    "test.ts",
-    "lib/**/*",
-    "example/**/*",
-    "test/**/*"
-  ]
+  "include": ["index.ts", "lib/**/*.ts"]
 }
