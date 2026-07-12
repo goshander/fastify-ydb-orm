@@ -47,8 +47,7 @@
     "test:docker:smoke": "docker compose --env-file .env.test run --build --rm test-smoke",
     "test:docker:clean": "docker compose --env-file .env.test down -v --rmi local",
     "docker:db-up": "docker compose -f docker-compose.db.yaml up -d --wait --wait-timeout 120 database",
-    "docker:db-down": "docker compose -f docker-compose.db.yaml down -v",
-    "prepack": "npm run build"
+    "docker:db-down": "docker compose -f docker-compose.db.yaml down -v"
   },
   "dependencies": {
     "fastify-plugin": "^6.0.0",
