@@ -191,7 +191,7 @@ All workflows:
 
 `release-make.yaml` is manually dispatched with a semantic version increment.
 It updates `package.json` and `package-lock.json` on a
-`release-vX.Y.Z` branch and opens a PR against `master`.
+`release-vX.Y.Z` branch and opens a PR against `main`.
 
 After that PR is merged, `release-publish.yaml`:
 
